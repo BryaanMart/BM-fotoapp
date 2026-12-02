@@ -10,7 +10,7 @@ self.addEventListener('fetch',e=>{
   if(r.method!=='GET'||u.origin!==location.origin)return; /* Google y demás: directo a la red */
   e.respondWith(caches.match(r,{ignoreSearch:true}).then(hit=>{
     const net=fetch(r).then(async res=>{if(res&&res.ok){const cp=res.clone(),c=await caches.open(VERSION);
-      if(hit&&/(\/|index\.html)$/.test(u.pathname)){try{const a=await hit.clone().text(),b=await res.clone().text();if(a!==b)self.clients.matchAll().then(cs=>cs.forEach(x=>x.postMessage({t:'upd'})))}catch(e){}}
+      if(hit&&/(\/|index\.html)$/.test(u.pathname)){const k=x=>[x.headers.get('etag'),x.headers.get('last-modified'),x.headers.get('content-length')].join('|');if(k(hit)!==k(res)&&k(res)!=='||')self.clients.matchAll().then(cs=>cs.forEach(x=>x.postMessage({t:'upd'})))}
       await c.put(r,cp)}return res}).catch(()=>null);
     if(hit){e.waitUntil(net);return hit}
     return net.then(res=>res||(r.mode==='navigate'?caches.match('./index.html'):Response.error()))
